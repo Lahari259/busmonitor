@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart School Bus Safety System</title>
+
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary: #3860d8;
+      --secondary: #52e5ac;
+      --accent: #ffce56;
+      --light: #f8f9fc;
+      --dark: #333;
+      --danger: #dc3545;
+      --success: #28a745;
+      --warning: #ffc107;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                  url('https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      background-color: rgba(0, 0, 0, 0.8);
+      padding: 15px 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+    
+    .logo {
+      font-size: 28px;
+      background: var(--primary);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    h1 {
+      font-size: 28px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    
+    .tagline {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 18px;
+      opacity: 0.9;
+    }
+    
+    .role-select {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 40px;
+      margin: 50px auto;
+      max-width: 600px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .role-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+    
+    .role-btn {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      padding: 15px 30px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+    }
+    
+    .role-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .role-icon {
+      font-size: 24px;
+    }
+    
+    .login-box {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      margin: 50px auto;
+      width: 100%;
+      max-width: 400px;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .login-box h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: var(--accent);
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      font-size: 16px;
+    }
+    
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: 0.3s;
+      width: 100%;
+      margin-top: 10px;
+    }
+    
+    .btn:hover {
+      background-color: #2a4bbf;
+      transform: translateY(-2px);
+    }
+    
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    
+    .dashboard {
+      display: none;
+      min-height: 100vh;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--dark);
+    }
+    
+    .dashboard-header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 30px 20px;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+    }
+    
+    .dashboard-header h2 {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+    
+    .child-info {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      gap: 15px;
+    }
+    
+    .child-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    
+    .child-details h3 {
+      margin-bottom: 5px;
+    }
+    
+    .child-details p {
+      opacity: 0.9;
+    }
+    
+    .dashboard-content {
+      padding: 0 20px 40px;
+    }
+    
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin-top: 20px;
+    }
+    
+    .feature {
+      background: white;
+      color: var(--dark);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      transition: 0.3s;
+      cursor: pointer;
+      border-left: 5px solid var(--primary);
+    }
+    
+    .feature:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .feature-icon {
+      font-size: 36px;
+      margin-bottom: 15px;
+      color: var(--primary);
+    }
+    
+    .feature-content h3 {
+      margin: 0 0 10px 0;
+      color: var(--primary);
+      font-size: 20px;
+    }
+    
+    .child-data {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px dashed #eee;
+    }
+    
+    .data-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    
+    .data-label {
+      font-weight: 600;
+      color: #666;
+    }
+    
+    .data-value {
+      font-weight: 500;
+    }
+    
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .status-onboard {
+      background-color: var(--success);
+      color: white;
+    }
+    
+    .status-ontheway {
+      background-color: var(--warning);
+      color: #212529;
+    }
+    
+    .status-deboarded {
+      background-color: var(--danger);
+      color: white;
+    }
+    
+    .logout-btn {
+      background-color: var(--danger);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 40px auto 0;
+      display: block;
+      transition: 0.3s;
+    }
+    
+    .logout-btn:hover {
+      background-color: #c82333;
+      transform: translateY(-2px);
+    }
+    
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.7);
+      padding-top: 60px;
+    }
+    
+    .modal-content {
+      background-color: #fff;
+      margin: 5% auto;
+      padding: 30px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 900px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      color: var(--dark);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    .close {
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--dark);
+    }
+    
+    #map {
+      width: 100%;
+      height: 350px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #ddd;
+    }
+    
+    .bus-selector {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+    
+    .bus-selector select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      font-size: 16px;
+    }
+    
+    .bus-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      padding: 10px;
+      background: #f1f3f5;
+      border-radius: 8px;
+    }
+    
+    .student-list {
+      list-style: none;
+      padding: 0;
+      text-align: left;
+    }
+    
+    .student-list li {
+      background: #f1f3f5;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    
+    .status {
+      font-weight: bold;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    
+    .onboard { background-color: var(--success); color: white; }
+    .ontheway { background-color: var(--warning); color: #212529; }
+    .deboarded { background-color: var(--danger); color: white; }
+    
+    .attendance-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    
+    .attendance-table th, .attendance-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    
+    .attendance-table th {
+      background-color: #f8f9fa;
+      color: var(--primary);
+    }
+    
+    .attendance-table tr:hover {
+      background-color: #f1f3f5;
+    }
+    
+    .bus-route {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+    
+    .route-progress {
+      margin-top: 10px;
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .route-progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 65%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    
+    .route-stops {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #6c757d;
+    }
+    
+    /* Attendance Styles */
+    .attendance-section {
+      margin-top: 25px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+    
+    .attendance-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .stat-card {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .attendance-chart-container {
+      margin-top: 20px;
+      height: 200px;
+    }
+    
+    .month-selector {
+      margin-bottom: 15px;
+    }
+    
+    .month-selector select {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+    }
+    
+    .attendance-summary {
+      margin-top: 20px;
+    }
+    
+    .attendance-summary h4 {
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    
+    footer {
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 20px 0;
+      text-align: center;
+      margin-top: auto;
+    }
+    
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    
+    @media (max-width: 768px) {
+      .role-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .role-btn {
+        width: 100%;
+        max-width: 300px;
+      }
+      
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .bus-info {
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .attendance-stats {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <div class="logo-container">
+        <div class="logo">🚌</div>
+        <h1>Smart School Bus Safety System</h1>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Role Selection -->
+    <div class="role-select" id="roleSelect">
+      <h1>Welcome to Smart School Bus Safety System</h1>
+      <p class="tagline">Ensuring safe and efficient transportation for students</p>
+      
+      <div class="role-buttons">
+        <button class="role-btn" onclick="showLogin('admin')">
+          <span class="role-icon">👨‍💼</span>
+          <span>Administrator</span>
+        </button>
+        <button class="role-btn" onclick="showLogin('parent')">
+          <span class="role-icon">👨‍👩‍👧‍👦</span>
+          <span>Parent</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="adminLogin" class="login-box" style="display:none;">
+      <h2>Administrator Login</h2>
+      <div class="form-group">
+        <input type="text" id="adminEmail" placeholder="Email" />
+      </div>
+      <div class="form-group">
+        <input type="password" id="adminPassword" placeholder="Password" />
+      </div>
+      <button class="btn" onclick="login('admin')">Login</button>
+      <a href="#" class="back-link" onclick="goBack()">← Back to Role Selection</a>
+    </div>
+
+    <!-- Parent Login -->
+    <div id="parentLogin" class="login-box" style="display:none;">
+      <h2>Parent Login</h2>
+      <div class="form-group">
+        <input type="text" id="parentPhone" placeholder="Phone Number" />
+      </div>
+      <div class="form-group">
+        <input type="password" id="parentPassword" placeholder="Password" />
+      </div>
+      <button class="btn" onclick="login('parent')">Login</button>
+      <a href="#" class="back-link" onclick="goBack()">← Back to Role Selection</a>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminDashboard" class="dashboard">
+    <div class="dashboard-header">
+      <div class="container">
+        <h2>Administrator Dashboard</h2>
+        <p>Monitor the school bus fleet and ensure student safety in real-time</p>
+      </div>
+    </div>
+
+    <div class="dashboard-content container">
+      <div class="features-grid">
+        <div class="feature" onclick="openAdminModal('fleet')">
+          <div class="feature-icon">📍</div>
+          <div class="feature-content">
+            <h3>Live Fleet Monitoring</h3>
+            <p>Track all buses in real time with detailed location information</p>
+          </div>
+        </div>
+        <div class="feature" onclick="openAdminModal('attendance')">
+          <div class="feature-icon">📊</div>
+          <div class="feature-content">
+            <h3>Attendance Analytics</h3>
+            <p>Comprehensive student attendance tracking and analytics</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🚨</div>
+          <div class="feature-content">
+            <h3>Alerts & Notifications</h3>
+            <p>Receive bus starting, arriving, and delay alerts</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">📋</div>
+          <div class="feature-content">
+            <h3>Reports</h3>
+            <p>Generate detailed reports and performance analytics</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- Parent Dashboard -->
+  <div id="parentDashboard" class="dashboard">
+    <div class="dashboard-header">
+      <div class="container">
+        <h2>Parent Dashboard</h2>
+        <p>Stay updated with your child's school bus in real time</p>
+        
+        <div class="child-info">
+          <div class="child-avatar">👧</div>
+          <div class="child-details">
+            <h3>Emma Johnson</h3>
+            <p>Grade: 5 | Bus Route: Downtown | Bus #SB-001</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-content container">
+      <div class="features-grid">
+        <!-- Live Bus Tracking -->
+        <div class="feature" onclick="openParentModal('tracking')">
+          <div class="feature-icon">🗺️</div>
+          <div class="feature-content">
+            <h3>Live Bus Tracking</h3>
+            <p>View real-time location and estimated arrival time</p>
+            <div class="child-data">
+              <div class="data-item">
+                <span class="data-label">Current Location:</span>
+                <span class="data-value">Maple Street & 5th Ave</span>
+              </div>
+              <div class="data-item">
+                <span class="data-label">ETA to School:</span>
+                <span class="data-value">8:15 AM (12 mins)</span>
+              </div>
+              <div class="data-item">
+                <span class="data-label">Bus Speed:</span>
+                <span class="data-value">25 mph</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Child Status -->
+        <div class="feature" onclick="openParentModal('status')">
+          <div class="feature-icon">🧒</div>
+          <div class="feature-content">
+            <h3>Child Status</h3>
+            <p>Check if your child has boarded, deboarded, or is still on the bus</p>
+            <div class="child-data">
+              <div class="data-item">
+                <span class="data-label">Current Status:</span>
+                <span class="data-value">
+                  <span class="status-badge status-onboard">On Board</span>
+                </span>
+              </div>
+              <div class="data-item">
+                <span class="data-label">Boarded At:</span>
+                <span class="data-value">7:42 AM (Home Stop)</span>
+              </div>
+              <div class="data-item">
+                <span class="data-label">Expected Deboarding:</span>
+                <span class="data-value">8:20 AM (School)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Attendance -->
+        <div class="feature" onclick="openParentModal('attendance')">
+          <div class="feature-icon">📊</div>
+          <div class="feature-content">
+            <h3>Attendance</h3>
+            <p>View your child's bus attendance records and analytics</p>
+            <div class="child-data">
+              <div class="data-item">
+                <span class="data-label">This Month:</span>
+                <span class="data-value">18/20 days (90%)</span>
+              </div>
+              <div class="data-item">
+                <span class="data-label">Last Absence:</span>
+                <span class="data-value">Oct 12, 2023</span>
+              </div>
+              <div class="data-item">
+                <span class="data-label">Punctuality:</span>
+                <span class="data-value">95% on time</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Alerts -->
+        <div class="feature">
+          <div class="feature-icon">🔔</div>
+          <div class="feature-content">
+            <h3>Alerts</h3>
+            <p>Receive bus arriving or delay notifications</p>
+            <div class="child-data">
+              <div class="data-item">
+                <span class="data-label">Last Alert:</span>
+                <span class="data-value">Bus departed home stop</span>
+              </div>
+              <div class="data-item">
+                <span class="data-label">Next Alert:</span>
+                <span class="data-value">ETA 5 mins to school</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Trip History -->
+        <div class="feature" onclick="openParentModal('history')">
+          <div class="feature-icon">🕒</div>
+          <div class="feature-content">
+            <h3>Trip History</h3>
+            <p>Access past rides and timings for your child</p>
+            <div class="child-data">
+              <div class="data-item">
+                <span class="data-label">Yesterday:</span>
+                <span class="data-value">Boarded: 7:40 AM | Arrived: 8:18 AM</span>
+              </div>
+              <div class="data-item">
+                <span class="data-label">This Week:</span>
+                <span class="data-value">5 trips | Avg. duration: 38 mins</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- SOS & Contact -->
+        <div class="feature">
+          <div class="feature-icon">🚨</div>
+          <div class="feature-content">
+            <h3>SOS & Contact</h3>
+            <p>Emergency help and direct school contact options</p>
+            <div class="child-data">
+              <div class="data-item">
+                <span class="data-label">Driver Contact:</span>
+                <span class="data-value">John Smith (555-1234)</span>
+              </div>
+              <div class="data-item">
+                <span class="data-label">School Contact:</span>
+                <span class="data-value">(555-5678)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeAdminModal()">&times;</span>
+      <h2 id="adminModalTitle">Live Fleet Monitoring</h2>
+      
+      <div class="bus-selector">
+        <label for="busSelect">Select Bus:</label>
+        <select id="busSelect" onchange="updateBusMap()">
+          <option value="SB-001">SB-001 (Downtown Route)</option>
+          <option value="SB-002">SB-002 (Westside Route)</option>
+          <option value="SB-003">SB-003 (Eastside Route)</option>
+          <option value="SB-004">SB-004 (Uptown Route)</option>
+        </select>
+      </div>
+      
+      <div id="adminMap" style="width: 100%; height: 350px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #ddd;"></div>
+      
+      <div id="busDetails">
+        <div class="bus-info">
+          <div>
+            <strong>Bus:</strong> <span id="selectedBus">SB-001</span><br>
+            <strong>Driver:</strong> <span id="busDriver">John Smith</span>
+          </div>
+          <div>
+            <strong>Route:</strong> <span id="busRoute">Downtown</span><br>
+            <strong>Status:</strong> <span id="busStatus">On Time</span>
+          </div>
+          <div>
+            <strong>Speed:</strong> <span id="busSpeed">25 mph</span><br>
+            <strong>Next Stop:</strong> <span id="nextStop">Maple Street</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="attendance-section">
+        <h3 style="color:var(--primary);">📊 Student Attendance</h3>
+        
+        <div class="attendance-stats">
+          <div class="stat-card">
+            <div class="stat-value">92%</div>
+            <div class="stat-label">Overall Attendance</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">15/16</div>
+            <div class="stat-label">Present Today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">1</div>
+            <div class="stat-label">Absent Today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">94%</div>
+            <div class="stat-label">On Time Rate</div>
+          </div>
+        </div>
+        
+        <table class="attendance-table">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Boarded</th>
+              <th>Status</th>
+              <th>Location</th>
+              <th>Attendance %</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTableBody">
+            <!-- Attendance data will be populated here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Modal -->
+  <div id="parentModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeParentModal()">&times;</span>
+      <h2 id="parentModalTitle">Live Bus Tracking - Emma Johnson</h2>
+      <div id="parentMap"></div>
+      
+      <div class="bus-info">
+        <div>
+          <strong>Current Location:</strong> <span id="currentLocation">Maple Street & 5th Ave</span><br>
+          <strong>Next Stop:</strong> <span id="parentNextStop">Oak Avenue</span>
+        </div>
+        <div>
+          <strong>ETA to School:</strong> <span id="parentEta">8:15 AM (12 mins)</span><br>
+          <strong>Delay Status:</strong> <span id="delayStatus">On Time</span>
+        </div>
+      </div>
+      
+      <div class="bus-route">
+        <h4 style="color:var(--primary); margin-bottom: 10px;">Route Progress</h4>
+        <div class="route-progress">
+          <div class="route-progress-bar"></div>
+        </div>
+        <div class="route-stops">
+          <span>Home</span>
+          <span>Maple St</span>
+          <span>Oak Ave</span>
+          <span>School</span>
+        </div>
+      </div>
+      
+      <!-- Attendance Section for Parent -->
+      <div id="parentAttendanceSection" class="attendance-section" style="display: none;">
+        <h3 style="color:var(--primary);">📊 Attendance Overview</h3>
+        
+        <div class="month-selector">
+          <label for="monthSelect">Select Month:</label>
+          <select id="monthSelect" onchange="updateAttendanceChart()">
+            <option value="0">October 2023</option>
+            <option value="1">September 2023</option>
+            <option value="2">August 2023</option>
+          </select>
+        </div>
+        
+        <div class="attendance-stats">
+          <div class="stat-card">
+            <div class="stat-value" id="attendanceRate">90%</div>
+            <div class="stat-label">Attendance Rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="daysPresent">18/20</div>
+            <div class="stat-label">Days Present</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="punctuality">95%</div>
+            <div class="stat-label">Punctuality</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="absences">2</div>
+            <div class="stat-label">Absences</div>
+          </div>
+        </div>
+        
+        <div class="attendance-chart-container">
+          <canvas id="attendanceChart"></canvas>
+        </div>
+        
+        <div class="attendance-summary">
+          <h4>Recent Attendance History</h4>
+          <table class="attendance-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Boarded</th>
+                <th>Arrived</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="parentAttendanceTable">
+              <!-- Parent attendance data will be populated here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <h3 style="color:var(--primary); margin-top: 20px;">🧒 Children Status</h3>
+      <ul class="student-list" id="studentList"></ul>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-content">
+      <p>Smart School Bus Safety System &copy; 2023 | Ensuring Student Safety</p>
+      <p>Contact: support@schoolbussafety.com | Phone: +1 (555) 123-4567</p>
+    </div>
+  </footer>
+
+  <script>
+    // Child data - in a real app, this would come from a database
+    const childData = {
+      name: "Emma Johnson",
+      grade: "5",
+      busRoute: "Downtown",
+      busNumber: "SB-001",
+      avatar: "👧",
+      tracking: {
+        currentLocation: "Maple Street & 5th Ave",
+        etaToSchool: "8:15 AM (12 mins)",
+        busSpeed: "25 mph",
+        nextStop: "Oak Avenue",
+        delayStatus: "On Time"
+      },
+      status: {
+        current: "On Board",
+        boardedAt: "7:42 AM (Home Stop)",
+        expectedDeboarding: "8:20 AM (School)"
+      },
+      attendance: {
+        monthlyRate: "90%",
+        daysPresent: "18/20",
+        punctuality: "95%",
+        absences: "2"
+      },
+      alerts: {
+        lastAlert: "Bus departed home stop",
+        nextAlert: "ETA 5 mins to school"
+      },
+      tripHistory: {
+        yesterday: "Boarded: 7:40 AM | Arrived: 8:18 AM",
+        thisWeek: "5 trips | Avg. duration: 38 mins"
+      },
+      sosContact: {
+        driverContact: "John Smith (555-1234)",
+        schoolContact: "(555-5678)"
+      }
+    };
+
+    // Bus data for admin dashboard
+    const busData = {
+      "SB-001": {
+        driver: "John Smith",
+        route: "Downtown",
+        status: "On Time",
+        speed: "25 mph",
+        nextStop: "Maple Street",
+        location: [12.9716, 77.5946],
+        students: [
+          { name: "Emma Johnson", boarded: "7:42 AM", status: "On Board", location: "Maple Street", attendance: "95%" },
+          { name: "John Doe", boarded: "7:45 AM", status: "On Board", location: "Maple Street", attendance: "92%" },
+          { name: "Jane Smith", boarded: "7:50 AM", status: "On Board", location: "5th Avenue", attendance: "98%" },
+          { name: "Alex Johnson", boarded: "N/A", status: "Not Boarded", location: "Home", attendance: "85%" }
+        ]
+      },
+      "SB-002": {
+        driver: "Sarah Johnson",
+        route: "Westside",
+        status: "Delayed 5 mins",
+        speed: "20 mph",
+        nextStop: "Pine Street",
+        location: [12.9616, 77.5846],
+        students: [
+          { name: "Michael Brown", boarded: "7:40 AM", status: "On Board", location: "Pine Street", attendance: "90%" },
+          { name: "Emily Davis", boarded: "7:43 AM", status: "On Board", location: "Pine Street", attendance: "88%" },
+          { name: "Daniel Wilson", boarded: "N/A", status: "Not Boarded", location: "Home", attendance: "82%" }
+        ]
+      }
+    };
+
+    // Attendance data for charts
+    const attendanceData = {
+      0: { // October 2023
+        present: 18,
+        absent: 2,
+        late: 1,
+        daily: [1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1]
+      },
+      1: { // September 2023
+        present: 20,
+        absent: 0,
+        late: 2,
+        daily: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      },
+      2: { // August 2023
+        present: 17,
+        absent: 3,
+        late: 0,
+        daily: [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1]
+      }
+    };
+
+    let adminMap, parentMap, attendanceChart;
+
+    function showLogin(role) {
+      document.getElementById('roleSelect').style.display = 'none';
+      document.getElementById(role + 'Login').style.display = 'block';
+    }
+
+    function goBack() {
+      document.getElementById('roleSelect').style.display = 'block';
+      document.getElementById('adminLogin').style.display = 'none';
+      document.getElementById('parentLogin').style.display = 'none';
+    }
+
+    function login(role) {
+      document.getElementById(role + 'Login').style.display = 'none';
+      document.getElementById(role + 'Dashboard').style.display = 'block';
+      
+      // If parent login, update child information
+      if (role === 'parent') {
+        updateChildInfo();
+      }
+    }
+
+    function updateChildInfo() {
+      // Update the child info in the header
+      const childInfoElement = document.querySelector('.child-info');
+      if (childInfoElement) {
+        childInfoElement.innerHTML = `
+          <div class="child-avatar">${childData.avatar}</div>
+          <div class="child-details">
+            <h3>${childData.name}</h3>
+            <p>Grade: ${childData.grade} | Bus Route: ${childData.busRoute} | Bus #${childData.busNumber}</p>
+          </div>
+        `;
+      }
+      
+      // Update all feature sections with child-specific data
+      updateFeatureData();
+    }
+
+    function updateFeatureData() {
+      // Update tracking feature
+      const trackingFeature = document.querySelector('.feature:nth-child(1) .child-data');
+      if (trackingFeature) {
+        trackingFeature.innerHTML = `
+          <div class="data-item">
+            <span class="data-label">Current Location:</span>
+            <span class="data-value">${childData.tracking.currentLocation}</span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">ETA to School:</span>
+            <span class="data-value">${childData.tracking.etaToSchool}</span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">Bus Speed:</span>
+            <span class="data-value">${childData.tracking.busSpeed}</span>
+          </div>
+        `;
+      }
+      
+      // Update status feature
+      const statusFeature = document.querySelector('.feature:nth-child(2) .child-data');
+      if (statusFeature) {
+        const statusClass = childData.status.current.toLowerCase().replace(' ', '');
+        statusFeature.innerHTML = `
+          <div class="data-item">
+            <span class="data-label">Current Status:</span>
+            <span class="data-value">
+              <span class="status-badge status-${statusClass}">${childData.status.current}</span>
+            </span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">Boarded At:</span>
+            <span class="data-value">${childData.status.boardedAt}</span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">Expected Deboarding:</span>
+            <span class="data-value">${childData.status.expectedDeboarding}</span>
+          </div>
+        `;
+      }
+      
+      // Update attendance feature
+      const attendanceFeature = document.querySelector('.feature:nth-child(3) .child-data');
+      if (attendanceFeature) {
+        attendanceFeature.innerHTML = `
+          <div class="data-item">
+            <span class="data-label">This Month:</span>
+            <span class="data-value">${childData.attendance.daysPresent} days (${childData.attendance.monthlyRate})</span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">Last Absence:</span>
+            <span class="data-value">Oct 12, 2023</span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">Punctuality:</span>
+            <span class="data-value">${childData.attendance.punctuality} on time</span>
+          </div>
+        `;
+      }
+      
+      // Update alerts feature
+      const alertsFeature = document.querySelector('.feature:nth-child(4) .child-data');
+      if (alertsFeature) {
+        alertsFeature.innerHTML = `
+          <div class="data-item">
+            <span class="data-label">Last Alert:</span>
+            <span class="data-value">${childData.alerts.lastAlert}</span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">Next Alert:</span>
+            <span class="data-value">${childData.alerts.nextAlert}</span>
+          </div>
+        `;
+      }
+      
+      // Update trip history feature
+      const tripHistoryFeature = document.querySelector('.feature:nth-child(5) .child-data');
+      if (tripHistoryFeature) {
+        tripHistoryFeature.innerHTML = `
+          <div class="data-item">
+            <span class="data-label">Yesterday:</span>
+            <span class="data-value">${childData.tripHistory.yesterday}</span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">This Week:</span>
+            <span class="data-value">${childData.tripHistory.thisWeek}</span>
+          </div>
+        `;
+      }
+      
+      // Update SOS feature
+      const sosFeature = document.querySelector('.feature:nth-child(6) .child-data');
+      if (sosFeature) {
+        sosFeature.innerHTML = `
+          <div class="data-item">
+            <span class="data-label">Driver Contact:</span>
+            <span class="data-value">${childData.sosContact.driverContact}</span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">School Contact:</span>
+            <span class="data-value">${childData.sosContact.schoolContact}</span>
+          </div>
+        `;
+      }
+    }
+
+    function logout() {
+      document.querySelectorAll('.dashboard').forEach(d => d.style.display = 'none');
+      document.getElementById('roleSelect').style.display = 'block';
+    }
+
+    // Admin Modal Functions
+    function openAdminModal(type) {
+      document.getElementById('adminModal').style.display = 'block';
+      
+      if (type === 'fleet') {
+        document.getElementById('adminModalTitle').textContent = 'Live Fleet Monitoring';
+        initAdminMap();
+        updateBusMap();
+      } else if (type === 'attendance') {
+        document.getElementById('adminModalTitle').textContent = 'Attendance Analytics';
+        initAdminMap();
+        updateBusMap();
+      }
+    }
+
+    function closeAdminModal() { 
+      document.getElementById('adminModal').style.display = 'none'; 
+    }
+
+    function initAdminMap() {
+      if (adminMap) {
+        adminMap.remove();
+      }
+      
+      adminMap = L.map('adminMap').setView([12.9716, 77.5946], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(adminMap);
+    }
+
+    function updateBusMap() {
+      const selectedBus = document.getElementById('busSelect').value;
+      const bus = busData[selectedBus];
+      
+      if (!bus || !adminMap) return;
+      
+      // Clear existing markers
+      adminMap.eachLayer((layer) => {
+        if (layer instanceof L.Marker) {
+          adminMap.removeLayer(layer);
+        }
+      });
+      
+      // Update bus details
+      document.getElementById('selectedBus').textContent = selectedBus;
+      document.getElementById('busDriver').textContent = bus.driver;
+      document.getElementById('busRoute').textContent = bus.route;
+      document.getElementById('busStatus').textContent = bus.status;
+      document.getElementById('busSpeed').textContent = bus.speed;
+      document.getElementById('nextStop').textContent = bus.nextStop;
+      
+      // Add bus marker
+      const busMarker = L.marker(bus.location)
+        .addTo(adminMap)
+        .bindPopup(`<b>Bus ${selectedBus}</b><br>Route: ${bus.route}<br>Driver: ${bus.driver}<br>Status: ${bus.status}`)
+        .openPopup();
+      
+      // Center map on bus
+      adminMap.setView(bus.location, 13);
+      
+      // Update attendance table
+      const tableBody = document.getElementById('attendanceTableBody');
+      tableBody.innerHTML = '';
+      
+      bus.students.forEach(student => {
+        const row = document.createElement('tr');
+        const statusClass = student.status.toLowerCase().replace(' ', '');
+        
+        row.innerHTML = `
+          <td>${student.name}</td>
+          <td>${student.boarded}</td>
+          <td><span class="status ${statusClass}">${student.status}</span></td>
+          <td>${student.location}</td>
+          <td>${student.attendance}</td>
+        `;
+        
+        tableBody.appendChild(row);
+      });
+    }
+
+    // Parent Modal Functions
+    function openParentModal(type) {
+      document.getElementById('parentModal').style.display = 'block';
+      
+      if (type === 'tracking') {
+        document.getElementById('parentModalTitle').textContent = 'Live Bus Tracking - ' + childData.name;
+        document.getElementById('parentAttendanceSection').style.display = 'none';
+        initParentMap();
+      } else if (type === 'status') {
+        document.getElementById('parentModalTitle').textContent = 'Child Status - ' + childData.name;
+        document.getElementById('parentAttendanceSection').style.display = 'none';
+        initParentMap();
+      } else if (type === 'attendance') {
+        document.getElementById('parentModalTitle').textContent = 'Attendance - ' + childData.name;
+        document.getElementById('parentAttendanceSection').style.display = 'block';
+        initParentMap();
+        initAttendanceChart();
+        updateParentAttendanceTable();
+      } else if (type === 'history') {
+        document.getElementById('parentModalTitle').textContent = 'Trip History - ' + childData.name;
+        document.getElementById('parentAttendanceSection').style.display = 'none';
+        initParentMap();
+      }
+    }
+
+    function closeParentModal() { 
+      document.getElementById('parentModal').style.display = 'none'; 
+    }
+
+    function initParentMap() {
+      if (parentMap) {
+        parentMap.remove();
+      }
+      
+      parentMap = L.map('parentMap').setView([12.9716, 77.5946], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(parentMap);
+
+      // Add bus marker
+      const busMarker = L.marker([12.9716, 77.5946])
+        .addTo(parentMap)
+        .bindPopup(`<b>Bus #${childData.busNumber}</b><br>Route: ${childData.busRoute}<br>Driver: John Smith<br>Status: On Time`)
+        .openPopup();
+      
+      // Update parent modal details
+      document.getElementById('currentLocation').textContent = childData.tracking.currentLocation;
+      document.getElementById('parentNextStop').textContent = childData.tracking.nextStop;
+      document.getElementById('parentEta').textContent = childData.tracking.etaToSchool;
+      document.getElementById('delayStatus').textContent = childData.tracking.delayStatus;
+      
+      // Add student list
+      const studentList = document.getElementById('studentList');
+      studentList.innerHTML = '';
+      
+      const students = [
+        { name: childData.name, status: childData.status.current },
+        { name: "John Doe", status: "On Board" },
+        { name: "Jane Smith", status: "On the Way" },
+        { name: "Alex Johnson", status: "Deboarded" },
+        { name: "Emily Davis", status: "On Board" }
+      ];
+
+      students.forEach(s => {
+        const li = document.createElement("li");
+        const cssClass = s.status.toLowerCase().replace(/ /g, '');
+        li.innerHTML = `${s.name} <span class="status ${cssClass}">${s.status}</span>`;
+        studentList.appendChild(li);
+      });
+    }
+
+    function initAttendanceChart() {
+      const ctx = document.getElementById('attendanceChart').getContext('2d');
+      
+      if (attendanceChart) {
+        attendanceChart.destroy();
+      }
+      
+      const monthIndex = document.getElementById('monthSelect').value;
+      const data = attendanceData[monthIndex];
+      
+      attendanceChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Array.from({length: 20}, (_, i) => `Day ${i+1}`),
+          datasets: [{
+            label: 'Attendance',
+            data: data.daily,
+            backgroundColor: data.daily.map(val => val === 1 ? '#28a745' : '#dc3545'),
+            borderColor: data.daily.map(val => val === 1 ? '#28a745' : '#dc3545'),
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 1,
+              ticks: {
+                callback: function(value) {
+                  return value === 1 ? 'Present' : 'Absent';
+                }
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return context.parsed.y === 1 ? 'Present' : 'Absent';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateAttendanceChart() {
+      initAttendanceChart();
+      
+      // Update stats
+      const monthIndex = document.getElementById('monthSelect').value;
+      const data = attendanceData[monthIndex];
+      
+      document.getElementById('attendanceRate').textContent = Math.round((data.present / (data.present + data.absent)) * 100) + '%';
+      document.getElementById('daysPresent').textContent = data.present + '/' + (data.present + data.absent);
+      document.getElementById('punctuality').textContent = (100 - data.late) + '%';
+      document.getElementById('absences').textContent = data.absent;
+    }
+
+    function updateParentAttendanceTable() {
+      const tableBody = document.getElementById('parentAttendanceTable');
+      tableBody.innerHTML = '';
+      
+      const attendanceRecords = [
+        { date: 'Oct 20, 2023', boarded: '7:42 AM', arrived: '8:18 AM', status: 'Present' },
+        { date: 'Oct 19, 2023', boarded: '7:40 AM', arrived: '8:15 AM', status: 'Present' },
+        { date: 'Oct 18, 2023', boarded: '7:45 AM', arrived: '8:20 AM', status: 'Present' },
+        { date: 'Oct 17, 2023', boarded: '7:50 AM', arrived: '8:25 AM', status: 'Late' },
+        { date: 'Oct 16, 2023', boarded: 'N/A', arrived: 'N/A', status: 'Absent' },
+        { date: 'Oct 13, 2023', boarded: '7:42 AM', arrived: '8:18 AM', status: 'Present' },
+        { date: 'Oct 12, 2023', boarded: 'N/A', arrived: 'N/A', status: 'Absent' }
+      ];
+      
+      attendanceRecords.forEach(record => {
+        const row = document.createElement('tr');
+        const statusClass = record.status.toLowerCase();
+        
+        row.innerHTML = `
+          <td>${record.date}</td>
+          <td>${record.boarded}</td>
+          <td>${record.arrived}</td>
+          <td><span class="status ${statusClass}">${record.status}</span></td>
+        `;
+        
+        tableBody.appendChild(row);
+      });
+    }
+
+    window.onclick = function(e) {
+      const adminModal = document.getElementById('adminModal');
+      const parentModal = document.getElementById('parentModal');
+      
+      if (e.target === adminModal) adminModal.style.display = 'none';
+      if (e.target === parentModal) parentModal.style.display = 'none';
+    };
+  </script>
+</body>
+</html>
